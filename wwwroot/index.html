@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cairo Smart Metro | Digital Ticketing & Network Operations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=84">
+</head>
+<body>
+
+    <div id="screen-auth" class="screen active">
+        <div class="auth-stage" id="authStage">
+            <div class="diagonal-bg"></div>
+
+            <div class="form-panel login-panel">
+                <h2>Welcome Back!</h2>
+                <p class="form-sub">Access your Cairo Smart Metro account and continue your journey.</p>
+                <div id="loginErr" class="auth-err"></div>
+                <form onsubmit="handleLogin(event)" autocomplete="off">
+                    <div class="role-pills" id="loginRoles">
+                        <button type="button" class="r-pill active" data-role="Passenger" onclick="pickLoginRole('Passenger')">Passenger</button>
+                        <button type="button" class="r-pill" data-role="Staff" onclick="pickLoginRole('Staff')">Staff</button>
+                        <button type="button" class="r-pill" data-role="Admin" onclick="pickLoginRole('Admin')">Admin</button>
+                    </div>
+                    <div class="neon-field">
+                        <span class="fi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" /></svg></span>
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="off">
+                    </div>
+                    <div class="neon-field">
+                        <span class="fi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" /></svg></span>
+                        <label for="loginPass">Password</label>
+                        <input type="password" id="loginPass" required placeholder="Enter your password" autocomplete="new-password">
+                        <button type="button" class="eye-btn" onclick="togglePass('loginPass')" aria-label="Show or hide password"><svg class="ic eye-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" /></svg><svg class="ic eye-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" /></svg></button>
+                    </div>
+                    <div class="forgot-link"><a onclick="openForgot()">Forgot password?</a></div>
+                    <button type="submit" class="btn-blue"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z" /></svg>Sign In</button>
+                </form>
+                <div class="switch-link" id="registerLink">
+                    Don't have an account? <a onclick="openRegister(false)">Create Account</a>
+                </div>
+                <div class="switch-link" id="adminSetupLink" style="display:none;">
+                    First time? <a onclick="openRegister(true)">Create the admin account</a>
+                </div>
+            </div>
+
+            <div class="info-panel info-login">
+                <svg class="info-art" viewBox="0 0 205 82" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC25C" /><stop offset="0.55" stop-color="#F5A524" /><stop offset="1" stop-color="#E8741A" /></linearGradient></defs><path fill="url(#tg)" fill-rule="evenodd" stroke="url(#tg)" stroke-width="0.6" stroke-linejoin="round" d="M196.7 79.0 L190.6 78.3 L189.9 77.5 L189.3 75.0 L187.2 74.4 L180.4 74.9 L176.0 76.4 L169.9 77.3 L165.2 79.1 L143.2 78.8 L142.0 78.4 L136.9 74.2 L134.4 73.0 L131.4 72.6 L124.5 72.9 L121.9 71.6 L120.9 69.6 L121.5 68.7 L122.5 68.2 L155.7 68.3 L157.2 67.9 L158.0 66.5 L158.0 64.8 L157.4 62.1 L155.6 64.0 L151.7 65.0 L137.7 65.0 L134.7 64.6 L133.4 63.5 L133.6 58.1 L133.1 49.6 L133.4 48.3 L134.4 47.3 L136.5 46.7 L143.9 46.1 L149.2 47.8 L156.4 52.0 L156.9 52.0 L157.2 51.5 L154.8 44.0 L152.0 39.3 L147.8 33.6 L142.9 28.4 L140.9 26.8 L134.0 24.2 L131.5 24.6 L130.2 26.2 L126.9 25.2 L124.0 26.2 L122.6 28.3 L122.9 32.3 L122.2 40.5 L121.5 42.1 L120.9 41.6 L120.6 38.6 L121.5 22.5 L123.4 20.6 L126.2 19.1 L130.5 17.5 L132.9 17.1 L135.7 17.1 L140.9 19.3 L143.5 21.6 L150.9 30.5 L151.9 31.0 L151.8 29.8 L148.7 24.3 L144.9 19.5 L140.7 15.9 L135.9 13.9 L134.0 13.6 L131.4 13.7 L126.5 15.1 L106.4 22.8 L103.9 24.1 L99.4 25.3 L78.2 34.3 L54.5 43.3 L48.9 46.3 L36.6 51.8 L36.7 52.5 L39.2 53.1 L38.7 53.8 L31.5 54.6 L29.0 56.0 L16.5 60.3 L5.0 63.8 L3.7 63.9 L3.0 63.5 L5.6 61.3 L19.5 55.0 L23.0 53.8 L26.0 52.0 L45.5 43.1 L49.4 41.9 L54.2 39.3 L62.0 35.9 L109.0 16.3 L115.2 13.2 L137.9 4.8 L142.9 3.3 L156.2 3.0 L163.4 4.5 L171.9 6.9 L174.2 8.6 L177.0 9.6 L178.9 11.8 L182.4 14.6 L186.2 19.2 L189.4 24.5 L194.5 35.3 L196.0 40.5 L197.8 43.5 L200.3 51.8 L201.9 59.5 L202.4 65.6 L201.7 68.2 L199.7 71.2 L194.8 73.3 L193.3 74.8 L193.9 75.6 L200.0 76.9 L201.5 78.0 L200.0 78.7 L196.7 79.0Z M190.5 66.3 L194.2 65.7 L196.6 64.6 L198.2 63.3 L198.9 61.8 L198.2 59.9 L195.0 59.4 L194.1 58.1 L194.3 52.5 L195.7 48.3 L195.0 45.0 L193.9 44.4 L189.4 45.0 L179.2 45.0 L173.2 44.3 L170.0 43.2 L166.5 39.9 L158.3 29.0 L155.7 24.6 L152.9 18.5 L153.1 16.8 L154.5 14.8 L157.4 14.9 L161.7 14.2 L162.4 13.5 L162.4 11.6 L163.7 10.9 L169.2 10.4 L169.8 11.5 L169.9 13.8 L171.5 14.8 L175.9 15.1 L176.7 14.3 L176.5 13.4 L172.5 10.4 L169.5 10.1 L168.0 9.3 L162.2 8.1 L152.9 7.6 L146.4 9.1 L145.7 10.5 L146.6 12.8 L150.1 19.5 L151.9 21.6 L154.7 27.0 L157.3 30.5 L160.2 36.1 L166.2 43.1 L168.7 45.3 L170.8 48.1 L173.7 50.3 L177.0 53.8 L179.5 55.3 L181.8 57.3 L183.4 59.5 L183.2 60.9 L182.2 61.8 L180.5 61.8 L179.0 61.0 L177.9 60.0 L177.1 57.8 L176.0 57.0 L174.9 56.5 L172.9 56.7 L171.8 56.3 L171.4 55.6 L171.4 52.5 L170.6 50.8 L168.9 49.3 L166.2 48.4 L165.8 49.6 L166.8 53.0 L170.0 57.5 L171.5 62.2 L175.0 64.4 L181.9 66.0 L190.5 66.3Z M189.1 40.6 L190.5 40.3 L191.3 39.5 L191.1 36.1 L186.6 26.5 L181.5 18.6 L179.5 18.0 L173.0 17.4 L162.9 17.0 L158.0 17.3 L156.2 18.8 L155.7 20.0 L156.0 21.0 L169.5 38.1 L178.7 40.6 L184.9 40.1 L189.1 40.6Z M84.5 65.6 L79.7 65.3 L78.5 64.5 L78.1 58.3 L79.0 56.2 L80.0 55.7 L88.8 54.6 L90.9 53.6 L92.9 53.9 L100.0 52.8 L103.4 50.7 L108.0 51.4 L113.0 50.1 L114.0 49.0 L114.4 47.5 L114.2 37.8 L115.0 33.1 L114.5 31.6 L113.5 30.6 L110.2 30.9 L103.0 34.0 L94.4 36.2 L91.9 37.2 L90.2 38.6 L85.7 39.0 L81.0 41.0 L80.2 40.6 L80.0 39.8 L80.7 37.5 L85.7 34.3 L94.4 30.7 L103.0 27.6 L107.0 25.7 L111.0 24.7 L113.9 23.1 L116.2 23.3 L116.8 24.3 L117.0 26.1 L115.8 32.6 L116.6 37.8 L116.3 48.0 L116.7 58.0 L115.9 64.5 L114.4 65.3 L110.7 64.8 L84.5 65.6Z M130.4 41.9 L129.9 41.6 L129.7 40.5 L129.7 35.8 L130.2 34.9 L130.8 35.6 L131.0 39.3 L130.4 41.9Z M48.4 51.5 L45.7 51.3 L45.2 50.8 L46.5 49.0 L68.4 40.7 L72.2 39.8 L73.4 40.1 L74.0 41.0 L73.9 42.1 L72.9 43.1 L66.3 45.3 L62.3 47.0 L60.5 48.2 L54.7 48.8 L51.0 51.0 L48.4 51.5Z M127.9 64.8 L122.5 64.7 L121.3 63.6 L121.0 49.8 L121.7 46.8 L123.9 48.5 L125.4 48.7 L127.7 48.0 L129.5 45.9 L130.0 46.0 L130.7 50.0 L130.1 58.1 L130.1 63.0 L129.4 64.3 L127.9 64.8Z M62.9 66.2 L61.4 65.9 L60.6 64.8 L60.3 61.3 L60.9 58.6 L64.7 59.0 L72.0 56.9 L73.0 57.0 L73.6 57.5 L74.1 60.6 L73.8 63.8 L73.0 65.4 L71.9 65.8 L65.0 65.6 L62.9 66.2Z M73.9 74.5 L66.5 73.4 L55.4 73.7 L46.7 73.0 L8.9 72.1 L5.3 71.5 L4.2 70.6 L6.0 69.8 L17.7 68.6 L22.5 67.2 L28.5 67.0 L31.0 65.2 L43.7 63.5 L50.0 61.2 L55.4 60.6 L56.9 61.1 L57.5 63.0 L57.1 65.3 L55.9 66.3 L46.7 66.9 L43.2 66.3 L36.7 67.3 L30.4 67.6 L29.0 68.0 L27.7 69.1 L31.0 69.6 L36.2 69.0 L43.9 69.3 L46.9 68.9 L49.4 69.5 L54.5 68.8 L58.9 69.1 L62.4 68.5 L65.0 68.9 L72.4 68.6 L73.3 69.1 L73.8 70.1 L74.5 73.3 L73.9 74.5Z M166.0 72.5 L167.5 70.1 L168.1 67.8 L165.1 71.6 L165.2 72.5 L166.0 72.5Z M127.7 78.8 L118.7 78.3 L116.9 77.5 L114.7 75.6 L108.5 74.8 L95.4 74.6 L94.0 75.1 L92.9 76.6 L92.0 76.7 L88.2 74.5 L86.2 73.9 L78.7 73.2 L78.1 72.3 L78.1 70.8 L78.5 69.5 L79.0 69.0 L82.9 68.5 L114.5 68.2 L115.7 68.9 L117.5 72.5 L120.4 75.5 L123.2 76.2 L127.0 75.7 L129.2 76.7 L129.6 77.3 L129.5 78.0 L127.7 78.8Z" /></svg>
+                <h2>Your Journey<br>Starts Here</h2>
+                <p>A smarter way to travel across Cairo. Book your tickets, manage your metro passes, and access all your travel services in one place.</p>
+            </div>
+
+            <div class="info-panel info-register">
+                <svg class="info-art" viewBox="0 0 205 82" aria-hidden="true"><defs><linearGradient id="tg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC25C" /><stop offset="0.55" stop-color="#F5A524" /><stop offset="1" stop-color="#E8741A" /></linearGradient></defs><path fill="url(#tg2)" fill-rule="evenodd" stroke="url(#tg2)" stroke-width="0.6" stroke-linejoin="round" d="M196.7 79.0 L190.6 78.3 L189.9 77.5 L189.3 75.0 L187.2 74.4 L180.4 74.9 L176.0 76.4 L169.9 77.3 L165.2 79.1 L143.2 78.8 L142.0 78.4 L136.9 74.2 L134.4 73.0 L131.4 72.6 L124.5 72.9 L121.9 71.6 L120.9 69.6 L121.5 68.7 L122.5 68.2 L155.7 68.3 L157.2 67.9 L158.0 66.5 L158.0 64.8 L157.4 62.1 L155.6 64.0 L151.7 65.0 L137.7 65.0 L134.7 64.6 L133.4 63.5 L133.6 58.1 L133.1 49.6 L133.4 48.3 L134.4 47.3 L136.5 46.7 L143.9 46.1 L149.2 47.8 L156.4 52.0 L156.9 52.0 L157.2 51.5 L154.8 44.0 L152.0 39.3 L147.8 33.6 L142.9 28.4 L140.9 26.8 L134.0 24.2 L131.5 24.6 L130.2 26.2 L126.9 25.2 L124.0 26.2 L122.6 28.3 L122.9 32.3 L122.2 40.5 L121.5 42.1 L120.9 41.6 L120.6 38.6 L121.5 22.5 L123.4 20.6 L126.2 19.1 L130.5 17.5 L132.9 17.1 L135.7 17.1 L140.9 19.3 L143.5 21.6 L150.9 30.5 L151.9 31.0 L151.8 29.8 L148.7 24.3 L144.9 19.5 L140.7 15.9 L135.9 13.9 L134.0 13.6 L131.4 13.7 L126.5 15.1 L106.4 22.8 L103.9 24.1 L99.4 25.3 L78.2 34.3 L54.5 43.3 L48.9 46.3 L36.6 51.8 L36.7 52.5 L39.2 53.1 L38.7 53.8 L31.5 54.6 L29.0 56.0 L16.5 60.3 L5.0 63.8 L3.7 63.9 L3.0 63.5 L5.6 61.3 L19.5 55.0 L23.0 53.8 L26.0 52.0 L45.5 43.1 L49.4 41.9 L54.2 39.3 L62.0 35.9 L109.0 16.3 L115.2 13.2 L137.9 4.8 L142.9 3.3 L156.2 3.0 L163.4 4.5 L171.9 6.9 L174.2 8.6 L177.0 9.6 L178.9 11.8 L182.4 14.6 L186.2 19.2 L189.4 24.5 L194.5 35.3 L196.0 40.5 L197.8 43.5 L200.3 51.8 L201.9 59.5 L202.4 65.6 L201.7 68.2 L199.7 71.2 L194.8 73.3 L193.3 74.8 L193.9 75.6 L200.0 76.9 L201.5 78.0 L200.0 78.7 L196.7 79.0Z M190.5 66.3 L194.2 65.7 L196.6 64.6 L198.2 63.3 L198.9 61.8 L198.2 59.9 L195.0 59.4 L194.1 58.1 L194.3 52.5 L195.7 48.3 L195.0 45.0 L193.9 44.4 L189.4 45.0 L179.2 45.0 L173.2 44.3 L170.0 43.2 L166.5 39.9 L158.3 29.0 L155.7 24.6 L152.9 18.5 L153.1 16.8 L154.5 14.8 L157.4 14.9 L161.7 14.2 L162.4 13.5 L162.4 11.6 L163.7 10.9 L169.2 10.4 L169.8 11.5 L169.9 13.8 L171.5 14.8 L175.9 15.1 L176.7 14.3 L176.5 13.4 L172.5 10.4 L169.5 10.1 L168.0 9.3 L162.2 8.1 L152.9 7.6 L146.4 9.1 L145.7 10.5 L146.6 12.8 L150.1 19.5 L151.9 21.6 L154.7 27.0 L157.3 30.5 L160.2 36.1 L166.2 43.1 L168.7 45.3 L170.8 48.1 L173.7 50.3 L177.0 53.8 L179.5 55.3 L181.8 57.3 L183.4 59.5 L183.2 60.9 L182.2 61.8 L180.5 61.8 L179.0 61.0 L177.9 60.0 L177.1 57.8 L176.0 57.0 L174.9 56.5 L172.9 56.7 L171.8 56.3 L171.4 55.6 L171.4 52.5 L170.6 50.8 L168.9 49.3 L166.2 48.4 L165.8 49.6 L166.8 53.0 L170.0 57.5 L171.5 62.2 L175.0 64.4 L181.9 66.0 L190.5 66.3Z M189.1 40.6 L190.5 40.3 L191.3 39.5 L191.1 36.1 L186.6 26.5 L181.5 18.6 L179.5 18.0 L173.0 17.4 L162.9 17.0 L158.0 17.3 L156.2 18.8 L155.7 20.0 L156.0 21.0 L169.5 38.1 L178.7 40.6 L184.9 40.1 L189.1 40.6Z M84.5 65.6 L79.7 65.3 L78.5 64.5 L78.1 58.3 L79.0 56.2 L80.0 55.7 L88.8 54.6 L90.9 53.6 L92.9 53.9 L100.0 52.8 L103.4 50.7 L108.0 51.4 L113.0 50.1 L114.0 49.0 L114.4 47.5 L114.2 37.8 L115.0 33.1 L114.5 31.6 L113.5 30.6 L110.2 30.9 L103.0 34.0 L94.4 36.2 L91.9 37.2 L90.2 38.6 L85.7 39.0 L81.0 41.0 L80.2 40.6 L80.0 39.8 L80.7 37.5 L85.7 34.3 L94.4 30.7 L103.0 27.6 L107.0 25.7 L111.0 24.7 L113.9 23.1 L116.2 23.3 L116.8 24.3 L117.0 26.1 L115.8 32.6 L116.6 37.8 L116.3 48.0 L116.7 58.0 L115.9 64.5 L114.4 65.3 L110.7 64.8 L84.5 65.6Z M130.4 41.9 L129.9 41.6 L129.7 40.5 L129.7 35.8 L130.2 34.9 L130.8 35.6 L131.0 39.3 L130.4 41.9Z M48.4 51.5 L45.7 51.3 L45.2 50.8 L46.5 49.0 L68.4 40.7 L72.2 39.8 L73.4 40.1 L74.0 41.0 L73.9 42.1 L72.9 43.1 L66.3 45.3 L62.3 47.0 L60.5 48.2 L54.7 48.8 L51.0 51.0 L48.4 51.5Z M127.9 64.8 L122.5 64.7 L121.3 63.6 L121.0 49.8 L121.7 46.8 L123.9 48.5 L125.4 48.7 L127.7 48.0 L129.5 45.9 L130.0 46.0 L130.7 50.0 L130.1 58.1 L130.1 63.0 L129.4 64.3 L127.9 64.8Z M62.9 66.2 L61.4 65.9 L60.6 64.8 L60.3 61.3 L60.9 58.6 L64.7 59.0 L72.0 56.9 L73.0 57.0 L73.6 57.5 L74.1 60.6 L73.8 63.8 L73.0 65.4 L71.9 65.8 L65.0 65.6 L62.9 66.2Z M73.9 74.5 L66.5 73.4 L55.4 73.7 L46.7 73.0 L8.9 72.1 L5.3 71.5 L4.2 70.6 L6.0 69.8 L17.7 68.6 L22.5 67.2 L28.5 67.0 L31.0 65.2 L43.7 63.5 L50.0 61.2 L55.4 60.6 L56.9 61.1 L57.5 63.0 L57.1 65.3 L55.9 66.3 L46.7 66.9 L43.2 66.3 L36.7 67.3 L30.4 67.6 L29.0 68.0 L27.7 69.1 L31.0 69.6 L36.2 69.0 L43.9 69.3 L46.9 68.9 L49.4 69.5 L54.5 68.8 L58.9 69.1 L62.4 68.5 L65.0 68.9 L72.4 68.6 L73.3 69.1 L73.8 70.1 L74.5 73.3 L73.9 74.5Z M166.0 72.5 L167.5 70.1 L168.1 67.8 L165.1 71.6 L165.2 72.5 L166.0 72.5Z M127.7 78.8 L118.7 78.3 L116.9 77.5 L114.7 75.6 L108.5 74.8 L95.4 74.6 L94.0 75.1 L92.9 76.6 L92.0 76.7 L88.2 74.5 L86.2 73.9 L78.7 73.2 L78.1 72.3 L78.1 70.8 L78.5 69.5 L79.0 69.0 L82.9 68.5 L114.5 68.2 L115.7 68.9 L117.5 72.5 L120.4 75.5 L123.2 76.2 L127.0 75.7 L129.2 76.7 L129.6 77.3 L129.5 78.0 L127.7 78.8Z" /></svg>
+                <h2>Start Your<br>Journey</h2>
+                <p>Create a passenger account to book tickets, manage your metro passes, and access all your travel services in one place.</p>
+            </div>
+
+            <div class="form-panel register-panel">
+                <h2 id="regTitle">Create Account</h2>
+                <p class="form-sub" id="regSub">Join Cairo Smart Metro and start travelling smarter.</p>
+                <div id="regErr" class="auth-err"></div>
+                <form onsubmit="handleRegister(event)" autocomplete="off">
+                    <div class="neon-field">
+                        <span class="fi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" /></svg></span>
+                        <label for="regName">Full Name</label>
+                        <input type="text" id="regName" required placeholder="Enter your full name" autocomplete="off">
+                    </div>
+                    <div class="neon-field">
+                        <span class="fi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" /></svg></span>
+                        <label for="regEmail">Email Address</label>
+                        <input type="email" id="regEmail" required placeholder="you@example.com" autocomplete="off">
+                    </div>
+                    <div class="neon-field">
+                        <span class="fi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" /></svg></span>
+                        <label for="regPass">Password</label>
+                        <input type="password" id="regPass" required placeholder="Choose a password" autocomplete="new-password">
+                        <button type="button" class="eye-btn" onclick="togglePass('regPass')" aria-label="Show or hide password"><svg class="ic eye-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" /></svg><svg class="ic eye-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" /></svg></button>
+                    </div>
+                    <div class="reg-security">
+                        <label for="regQuestion">Security question (to recover your password)</label>
+                        <select id="regQuestion" required></select>
+                        <input type="text" id="regAnswer" required placeholder="Your answer" autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn-blue"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" /></svg>Create Account</button>
+                </form>
+                <div class="switch-link">
+                    Already registered? <a onclick="flipToRegister(false)">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-passenger" class="screen">
+        <div class="topbar">
+            <div class="brand" onclick="showPassengerView('home')"><div class="brand-icon">M</div> Cairo Smart Metro</div>
+            <div class="nav-links">
+                <button class="nav-btn active" id="nav-home" onclick="showPassengerView('home')"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg>Dashboard</button>
+                <button class="nav-btn" id="nav-wizard" onclick="openBookingWizard()"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z" /></svg>Book a Trip</button>
+                <button class="nav-btn" id="nav-tickets" onclick="openMyTickets()"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" /></svg>My Bookings</button>
+                <button class="nav-btn" id="nav-subs" onclick="showPassengerView('subs')"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" /></svg>Metro Passes</button>
+                <button class="nav-btn" id="nav-wallet" onclick="showPassengerView('wallet')"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" /></svg>Wallet</button>
+                <button class="nav-btn" id="nav-reports" onclick="openPassengerReports()">Report a problem</button>
+            </div>
+            <div class="topbar-right">
+                <button type="button" class="balance-badge" onclick="showPassengerView('wallet')" title="Top up your wallet">Balance: <strong><span id="pBalance">50.00</span> EGP</strong></button>
+                <div class="user-wrap">
+                    <button type="button" class="user-chip" onclick="toggleUserMenu(event)" aria-haspopup="true">
+                        <span>Welcome, <strong id="pUserName"></strong></span>
+                        <span class="avatar" id="pAvatar">U</span>
+                        <svg class="ic chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg>
+                    </button>
+                    <div class="user-menu" id="userMenu">
+                        <button type="button" class="menu-item" onclick="openAccount()">My account</button>
+                        <button type="button" class="menu-item" onclick="pickAvatar()">Change photo</button>
+                        <button type="button" class="menu-item" id="removeAvatarBtn" onclick="removeAvatar()" style="display:none;">Remove photo</button>
+                        <input type="file" id="avatarInput" accept="image/*" onchange="onAvatarPicked(event)" hidden>
+                        <button type="button" class="menu-item" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-view-home" class="subview active">
+            <div class="hero-dark">
+                <div class="hero-copy">
+                    <h1>Smarter Journeys.<span class="accent">Simpler Travel.</span></h1>
+                    <p>Experience a better way to navigate Cairo with Cairo Smart Metro. Plan your trips, book digital tickets, manage your metro passes, and enjoy seamless travel across all three metro lines.</p>
+                    <div class="hero-btns">
+                        <button class="btn-primary-glow" onclick="openBookingWizard()"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2l2-2h4l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" /></svg>Plan Your Journey</button>
+                        <button class="btn-outline-glow" onclick="openMyTickets()"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z" /></svg>View My Tickets</button>
+                    </div>
+                    <div class="hero-facts">
+                        <div class="fact"><svg class="ic fact-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2l2-2h4l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" /></svg><div><strong>3</strong><span>Metro Lines</span></div></div>
+                        <div class="fact"><svg class="ic fact-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z" /></svg><div><strong id="heroStations">-</strong><span>Stations</span></div></div>
+                        <div class="fact"><svg class="ic fact-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8-12v8h8V3h-8zm6 6h-4V5h4v4zm0 10h2v2h-2v-2zM13 13h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm0-4h2v2h-2v-2zm2 2h2v2h-2v-2z" /></svg><div><strong>QR</strong><span>Digital Tickets</span></div></div>
+                    </div>
+                </div>
+                <div class="hero-media">
+                    <img src="hero-train .jpg" alt="A modern metro train arriving at a platform at dusk">
+                </div>
+            </div>
+
+            <div class="container">
+                <div id="activeSubBanner" class="route-banner" style="display:none; margin-bottom:24px;"></div>
+
+                <div class="section-head">
+                    <h3>Fares and zones</h3>
+                    <p class="muted-text">Your fare depends on the number of stations you travel. Round-trip tickets cover the journey out and back.</p>
+                </div>
+                <div class="grid-3">
+                    <div class="dark-card fare-card">
+                        <span class="zone-tag">Zone 1</span>
+                        <p class="zone-range">1 to 9 stations</p>
+                        <h2 class="fare-price">10.00 <small>EGP</small></h2>
+                        <p class="muted-text">Round trip: 20.00 EGP</p>
+                    </div>
+                    <div class="dark-card fare-card">
+                        <span class="zone-tag">Zone 2</span>
+                        <p class="zone-range">10 to 16 stations</p>
+                        <h2 class="fare-price">15.00 <small>EGP</small></h2>
+                        <p class="muted-text">Round trip: 30.00 EGP</p>
+                    </div>
+                    <div class="dark-card fare-card">
+                        <span class="zone-tag">Zone 3</span>
+                        <p class="zone-range">17 or more stations</p>
+                        <h2 class="fare-price">20.00 <small>EGP</small></h2>
+                        <p class="muted-text">Round trip: 40.00 EGP</p>
+                    </div>
+                </div>
+
+                <div class="dark-card map-showcase">
+                    <div class="map-header-row">
+                        <div>
+                            <h3>Network map</h3>
+                            <p class="muted-text" style="margin-top:3px;">Select the map to enlarge it and see every station and interchange.</p>
+                        </div>
+                        <div class="map-legend">
+                            <span><i class="legend-dot" style="background:#2563eb;"></i>Line 1: Helwan to New El-Marg</span>
+                            <span><i class="legend-dot" style="background:#b91c1c;"></i>Line 2: Shubra El-Kheima to El-Mounib</span>
+                            <span><i class="legend-dot" style="background:#4d7c0f;"></i>Line 3: Adly Mansour to Rod El Farag / Cairo University</span>
+                            <button type="button" class="btn-sm" onclick="openMapModal()">View full screen</button>
+                        </div>
+                    </div>
+                    <div class="map-frame" onclick="openMapModal()">
+                        <img src="new-map8_3.jpg" alt="Greater Cairo Metro Stations Map">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-view-reports" class="subview">
+            <div class="container">
+                <div class="dark-card">
+                    <div class="console-head"><h3>My reports</h3><button class="btn-sm" onclick="openReportForm()">+ New report</button></div>
+                    <div id="myReportsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-view-wizard" class="subview">
+            <div class="container">
+                <div class="wizard-card">
+                    <div class="stepper">
+                        <div class="step active" id="st-ind-1"><div class="step-dot">1</div>Route & ticket</div>
+                        <div class="step" id="st-ind-2"><div class="step-dot">2</div>Payment</div>
+                        <div class="step" id="st-ind-3"><div class="step-dot">3</div>E-ticket</div>
+                    </div>
+
+                    <div class="w-step active" id="w-step-1">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; flex-wrap:wrap;">
+                            <h3>Plan your journey</h3>
+                            <button type="button" class="btn-sm" onclick="openMapModal()">View full screen</button>
+                        </div>
+
+                        <div class="wizard-map-box">
+                            <div class="wizard-map-head">
+                                <div>
+                                    <strong>Network map</strong><br>
+                                    <span>Check the lines and interchange stations before you choose your route</span>
+                                </div>
+                                <button type="button" class="btn-sm" onclick="openMapModal()">Enlarge</button>
+                            </div>
+                            <div class="wizard-map-frame" onclick="openMapModal()">
+                                <img src="new-map8_3.jpg" alt="Greater Cairo Metro Stations Map">
+                            </div>
+                        </div>
+
+                        <div class="opt-row">
+                            <div class="opt-box selected" id="optOneWay" onclick="selectTripType('OneWay')">
+                                <strong>One-Way</strong>
+                                <span>One journey at the standard fare</span>
+                            </div>
+                            <div class="opt-box" id="optRoundTrip" onclick="selectTripType('RoundTrip')">
+                                <strong>Round-Trip</strong>
+                                <span>Outbound and return at twice the fare</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="wizTripType" value="OneWay">
+
+                        <div class="dark-input-group">
+                            <label>Departure station</label>
+                            <input type="text" id="searchStartInput" class="search-filter" placeholder="Search by station name or line" oninput="onStartSearchInput()">
+                            <select id="wizStart" onchange="previewRoute()"></select>
+                        </div>
+                        <div class="dark-input-group">
+                            <label>Destination station</label>
+                            <input type="text" id="searchEndInput" class="search-filter" placeholder="Search by station name or line" oninput="onEndSearchInput()">
+                            <select id="wizEnd" onchange="previewRoute()"></select>
+                        </div>
+
+                        <div id="routePhotos" class="route-photos"></div>
+                        <div id="liveRouteInfo" class="route-banner" style="display:none;"></div>
+
+                        <button class="btn-blue" onclick="goToStep2()">Continue to payment</button>
+                    </div>
+
+                    <div class="w-step" id="w-step-2">
+                        <h3 style="margin-bottom:14px;">Choose how to pay</h3>
+                        <div class="opt-row" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+                            <div class="opt-box selected" id="payOptWallet" onclick="selectPayMethod('Wallet')">
+                                <strong>Metro wallet</strong>
+                                <span id="walletSubText">Balance: 50.00 EGP</span>
+                            </div>
+                            <div class="opt-box" id="payOptVisa" onclick="selectPayMethod('Visa')">
+                                <strong>Visa Card</strong>
+                                <span>Debit or credit card</span>
+                            </div>
+                            <div class="opt-box" id="payOptSub" onclick="selectPayMethod('Subscription')">
+                                <strong>Metro pass</strong>
+                                <span id="subPayText">Use your active pass</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="wizPayMethod" value="Wallet">
+
+                        <div class="visa-panel" id="visaFields">
+                            <div class="dark-input-group">
+                                <label>Card number</label>
+                                <input type="text" id="visaNum" placeholder="4532 0000 0000 8890" maxlength="19" autocomplete="off">
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="dark-input-group" style="margin:0;">
+                                    <label>Expiry date</label>
+                                    <input type="text" id="visaExp" placeholder="MM/YY" maxlength="5" autocomplete="off">
+                                </div>
+                                <div class="dark-input-group" style="margin:0;">
+                                    <label>CVV</label>
+                                    <input type="password" id="visaCvv" placeholder="123" maxlength="3" autocomplete="new-password">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="summary-dark">
+                            <div class="sum-line"><span>Route</span><strong id="sumRoute">-</strong></div>
+                            <div class="sum-line"><span>Interchange</span><strong id="sumTransfer">-</strong></div>
+                            <div class="sum-line"><span>Ticket type</span><strong id="sumType">-</strong></div>
+                            <div class="sum-line"><span>Journey</span><strong id="sumStops">-</strong></div>
+                            <div class="sum-line"><span>Total fare</span><strong id="sumFare">-</strong></div>
+                        </div>
+
+                        <div style="display:flex; gap:12px;">
+                            <button class="btn-outline-glow" style="flex:1;" onclick="setWizardStep(1)">Back</button>
+                            <button class="btn-blue" style="flex:2; margin:0;" onclick="confirmAndPayTicket()">Confirm and pay</button>
+                        </div>
+                    </div>
+
+                    <div class="w-step" id="w-step-3">
+                        <div class="qr-box-dark">
+                            <span class="issued-pill">Ticket issued</span>
+                            <h2 id="finalRoute" style="margin-top:12px;"></h2>
+                            <p id="finalBadge" class="muted-text" style="margin-top:4px;"></p>
+                            <p id="finalTransfer" style="font-size:0.82rem; margin-top:4px;"></p>
+                            <div class="qr-white">
+                                <img id="finalQrImg" src="" width="145" height="145" alt="QR">
+                            </div>
+                            <div id="finalQrCode" class="qr-code-text"></div>
+                            <p id="finalRemaining" class="muted-text" style="margin-top:6px;"></p>
+                            <p class="muted-text" style="font-size:0.78rem; margin-top:8px;">Hold this QR code against the reader at the entry gate.</p>
+                        </div>
+                        <button class="btn-blue" style="margin-top:16px;" onclick="openMyTickets()">View my tickets</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-view-tickets" class="subview">
+            <div class="container">
+                <div class="dark-card">
+                    <h3 style="margin-bottom:6px;">My tickets and trip history</h3>
+                    <p class="muted-text" style="margin-bottom:20px;">Show the QR code of an active ticket at the station entry gate.</p>
+                    <div id="ticketsHistoryList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-view-subs" class="subview">
+            <div class="container">
+                <h3 style="margin-bottom:8px;">Metro passes</h3>
+                <p class="muted-text" style="margin-bottom:20px;">Pay once from your wallet and travel without buying a ticket for every journey.</p>
+                <div class="grid-3">
+                    <div class="dark-card">
+                        <span class="zone-tag">Student pass</span>
+                        <p class="zone-range">50% student discount</p>
+                        <h2 style="font-size:1.9rem; margin:8px 0;">75.00 EGP</h2>
+                        <p class="muted-text" style="margin-bottom:18px;">60 trips, valid for 90 days</p>
+                        <button class="btn-blue" onclick="buySubscription('Student')">Get student pass</button>
+                    </div>
+                    <div class="dark-card">
+                        <span class="zone-tag">Monthly commuter</span>
+                        <p class="zone-range">For daily travel</p>
+                        <h2 style="font-size:1.9rem; margin:8px 0;">120.00 EGP</h2>
+                        <p class="muted-text" style="margin-bottom:18px;">60 trips, valid for 30 days</p>
+                        <button class="btn-blue" onclick="buySubscription('Monthly')">Get monthly pass</button>
+                    </div>
+                    <div class="dark-card">
+                        <span class="zone-tag">Quarterly pass</span>
+                        <p class="zone-range">Best value for regular riders</p>
+                        <h2 style="font-size:1.9rem; margin:8px 0;">280.00 EGP</h2>
+                        <p class="muted-text" style="margin-bottom:18px;">180 trips, valid for 90 days</p>
+                        <button class="btn-blue" onclick="buySubscription('Quarterly')">Get quarterly pass</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="p-view-wallet" class="subview">
+            <div class="container">
+                <div class="wizard-card" style="max-width:540px;">
+                    <h3 style="margin-bottom:6px;">Top up your wallet</h3>
+                    <p class="muted-text" style="margin-bottom:18px;">Smart card #<span id="wCardId">1</span>. Add funds with Fawry, Visa or InstaPay.</p>
+
+                    <div class="opt-row-3">
+                        <div class="opt-box selected" id="topupOptFawry" onclick="selectTopupMethod('Fawry')">
+                            <strong>Fawry</strong>
+                            <span>Outlet, app or e-wallet</span>
+                        </div>
+                        <div class="opt-box" id="topupOptVisa" onclick="selectTopupMethod('Visa')">
+                            <strong>Visa card</strong>
+                            <span>Debit or credit card</span>
+                        </div>
+                        <div class="opt-box" id="topupOptInstapay" onclick="selectTopupMethod('InstaPay')">
+                            <strong>InstaPay</strong>
+                            <span>Instant bank transfer</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="topupMethod" value="Fawry">
+
+                    <div class="dark-input-group">
+                        <label>Amount (EGP)</label>
+                        <input type="number" id="topupAmount" value="100" min="5" autocomplete="off" oninput="refreshFawryPreview()">
+                        <div class="quick-amounts">
+                            <button type="button" class="amt-chip" onclick="setTopupAmount(20)">+20 EGP</button>
+                            <button type="button" class="amt-chip" onclick="setTopupAmount(50)">+50 EGP</button>
+                            <button type="button" class="amt-chip" onclick="setTopupAmount(100)">+100 EGP</button>
+                            <button type="button" class="amt-chip" onclick="setTopupAmount(200)">+200 EGP</button>
+                        </div>
+                    </div>
+
+                    <div class="recharge-method-box" id="topupFieldsFawry">
+                        <div class="dark-input-group">
+                            <label>Fawry mobile number (optional)</label>
+                            <input type="text" id="fawryRef" placeholder="010XXXXXXXX" autocomplete="off" oninput="refreshFawryPreview()">
+                        </div>
+
+                        <div class="qr-box-dark" style="padding:16px; margin-top:10px;">
+                            <span class="issued-pill">Fawry payment code</span>
+                            <div id="fawryLiveCode" class="qr-code-text" style="margin-top:10px; font-size:1.15rem;">FW-100-000000</div>
+                            <p id="fawryLiveAmount" class="muted-text" style="margin-top:4px; font-size:0.82rem;">Amount: 100.00 EGP</p>
+                            <div class="qr-white" style="margin:10px 0 6px;">
+                                <img id="fawryLiveQrImg" src="" width="125" height="125" alt="Fawry QR">
+                            </div>
+                            <p class="muted-text" style="font-size:0.76rem;">Scan the QR code or give the reference at any Fawry outlet or in the Fawry app.</p>
+                        </div>
+                    </div>
+
+                    <div class="recharge-method-box" id="topupFieldsVisa" style="display:none;">
+                        <div class="dark-input-group">
+                            <label>Card number</label>
+                            <input type="text" id="topupVisaNum" placeholder="4532 0000 0000 1234" maxlength="19" autocomplete="off">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="dark-input-group" style="margin:0;">
+                                <label>Expiry date</label>
+                                <input type="text" id="topupVisaExp" placeholder="12/28" maxlength="5" autocomplete="off">
+                            </div>
+                            <div class="dark-input-group" style="margin:0;">
+                                <label>CVV</label>
+                                <input type="password" id="topupVisaCvv" placeholder="123" maxlength="3" autocomplete="new-password">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recharge-method-box" id="topupFieldsInstapay" style="display:none;">
+                        <div class="dark-input-group" style="margin-bottom:0;">
+                            <label>InstaPay address or mobile number</label>
+                            <input type="text" id="instapayHandle" placeholder="username@instapay or 01XXXXXXXXX" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <button class="btn-blue" onclick="rechargeMyCard()">Add funds</button>
+
+                    <div id="topupReceiptBox" class="qr-box-dark" style="display:none; margin-top:16px; padding:18px;">
+                        <span class="issued-pill">Top-up confirmed</span>
+                        <h4 id="receiptTitle" style="margin-top:10px;">Wallet top-up</h4>
+                        <div id="receiptCodeText" class="qr-code-text" style="margin-top:6px;"></div>
+                        <div class="qr-white" id="receiptQrWrap" style="display:none;">
+                            <img id="receiptQrImg" src="" width="125" height="125" alt="Receipt QR">
+                        </div>
+                        <p id="receiptSummary" class="muted-text" style="margin-top:6px;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-staff" class="screen">
+        <div class="topbar">
+            <div class="brand"><div class="brand-icon" id="consoleIcon">S</div> Cairo Smart Metro Operations</div>
+            <div class="nav-links" id="consoleNav">
+                <button class="nav-btn" data-tab="overview" onclick="showConsoleTab('overview')">Overview</button>
+                <button class="nav-btn" data-tab="gate" onclick="showConsoleTab('gate')">Gate</button>
+                <button class="nav-btn" data-tab="tickets" onclick="showConsoleTab('tickets')">Tickets</button>
+                <button class="nav-btn" data-tab="stations" onclick="showConsoleTab('stations')">Stations</button>
+                <button class="nav-btn" data-tab="lines" onclick="showConsoleTab('lines')">Metro lines</button>
+                <button class="nav-btn" data-tab="users" onclick="showConsoleTab('users')">Users &amp; staff</button>
+                <button class="nav-btn" data-tab="reports" onclick="showConsoleTab('reports')">Reports</button>
+            </div>
+            <div class="topbar-right">
+                <span id="sUserName" class="user-label"></span>
+                <div class="wallet-badge" id="consoleBadge">Staff console</div>
+                <button class="btn-logout" onclick="openAccount()">My account</button>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="console-tab" id="c-overview">
+                <div class="grid-4">
+                    <div class="dark-card">
+                        <span class="stat-label">Tickets issued</span>
+                        <h2 id="statTickets" class="stat-val">0</h2>
+                    </div>
+                    <div class="dark-card">
+                        <span class="stat-label">Revenue (EGP)</span>
+                        <h2 id="statRevenue" class="stat-val">0.00</h2>
+                    </div>
+                    <div class="dark-card">
+                        <span class="stat-label">Active stations</span>
+                        <h2 id="statStations" class="stat-val">0</h2>
+                    </div>
+                    <div class="dark-card">
+                        <span class="stat-label">Registered passengers</span>
+                        <h2 id="statUsers" class="stat-val">0</h2>
+                    </div>
+                </div>
+                <p class="muted-text" style="margin-top:14px;">Revenue includes ticket fares and metro passes.</p>
+                <div class="chart-grid">
+                    <div class="dark-card"><h3>Tickets per day</h3><div id="chartTickets" class="col-chart" dir="ltr"></div></div>
+                    <div class="dark-card"><h3>Ticket revenue per day (EGP)</h3><div id="chartRevenue" class="col-chart" dir="ltr"></div></div>
+                    <div class="dark-card"><h3>Most used stations</h3><div id="chartStations"></div></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-gate">
+                <div class="dark-card" style="max-width:560px; margin:0 auto;">
+                    <h3 style="margin-bottom:8px;">Gate validation</h3>
+                    <p class="muted-text" style="margin-bottom:14px;">Enter a passenger's ticket code to check it and allow entry.</p>
+                    <div class="dark-input-group">
+                        <label for="gateCodeInput">Ticket code</label>
+                        <input type="text" id="gateCodeInput" placeholder="e.g. MTR-OW-A1B2C3" autocomplete="off">
+                    </div>
+                    <button class="btn-blue" onclick="validateGateTicket()">Validate ticket</button>
+                    <div class="scan-actions">
+                        <button type="button" class="btn-sm" onclick="startScan()">Scan with camera</button>
+                        <label class="btn-sm">Read QR from image<input type="file" accept="image/*" onchange="scanImage(event)" hidden></label>
+                    </div>
+                    <div id="scanBox" style="display:none;">
+                        <video id="scanVideo" playsinline muted></video>
+                        <button type="button" class="btn-sm" onclick="stopScan()">Stop camera</button>
+                    </div>
+                    <div id="gateResultBox" class="route-banner" style="display:none; margin-top:14px; margin-bottom:0;"></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-tickets">
+                <div class="dark-card">
+                    <h3 style="margin-bottom:14px;">All tickets (<span id="ticketCount">0</span>)</h3>
+                    <input type="text" id="ticketSearchInput" class="search-filter" placeholder="Search by code or passenger" oninput="renderTickets()" style="margin-bottom:12px;">
+                    <div id="allTicketsList" class="console-list"></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-stations">
+                <div class="dark-card">
+                    <div class="console-head">
+                        <h3>Stations (<span id="staffStCount">0</span>)</h3>
+                        <button class="btn-sm admin-only" onclick="openStationForm()">+ Add station</button>
+                    </div>
+                    <input type="text" id="staffSearchInput" class="search-filter" placeholder="Search stations" oninput="onStaffSearchInput()" style="margin-bottom:12px;">
+                    <div id="staffStationsContainer" class="console-list"></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-lines">
+                <div class="dark-card">
+                    <div class="console-head">
+                        <h3>Metro lines</h3>
+                        <button class="btn-sm" onclick="openLineForm()">+ Add line</button>
+                    </div>
+                    <div id="linesList"></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-users">
+                <div class="dark-card">
+                    <div class="console-head">
+                        <h3>Users and staff</h3>
+                        <button class="btn-sm" onclick="openUserForm()">+ Create staff account</button>
+                    </div>
+                    <input type="text" id="userSearchInput" class="search-filter" placeholder="Search by name or email" oninput="renderUsers()" style="margin-bottom:12px;">
+                    <div id="usersList" class="console-list"></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-reports">
+                <div class="dark-card">
+                    <div class="console-head"><h3>Fault reports</h3><button class="btn-sm staff-only" onclick="openReportForm()">+ New report</button></div>
+                    <div id="reportsList" class="console-list"></div>
+                </div>
+            </div>
+
+            <div class="console-tab" id="c-none">
+                <div class="dark-card">Your account has no permissions yet. Contact the administrator.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="formModal" class="form-modal">
+        <form class="wizard-card form-box" onsubmit="submitForm(event)" autocomplete="off">
+            <h3 id="formTitle" style="margin-bottom:16px;"></h3>
+            <div id="formFields"></div>
+            <div class="form-actions">
+                <button type="button" class="btn-sm" onclick="closeForm()">Cancel</button>
+                <button type="submit" class="btn-sm btn-save">Save</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="mapModal" class="map-modal" onclick="closeMapModal()">
+        <button type="button" class="map-close-btn" onclick="closeMapModal()">Close</button>
+        <div class="map-modal-inner" id="mapModalInner">
+            <img src="new-map8_3.jpg" alt="Cairo Metro Network Full Map">
+        </div>
+    </div>
+
+    <div id="xModal" class="form-modal">
+        <div class="wizard-card form-box">
+            <div class="console-head"><h3 id="xTitle"></h3><button type="button" class="btn-sm" onclick="closeX()">Close</button></div>
+            <div id="xBody"></div>
+        </div>
+    </div>
+    <input type="file" id="stationPhotoInput" accept="image/*" hidden>
+    <button type="button" id="langBtn" onclick="toggleLang()">العربية</button>
+
+    <div id="toast"></div>
+
+
+    <button type="button" class="chat-fab" onclick="toggleChat()"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h4v1h-7v2h6c1.66 0 3-1.34 3-3V10c0-4.97-4.03-9-9-9z" /></svg>Metro Assistant</button>
+    <div class="chat-popup" id="chatPopup">
+        <div class="chat-head">
+            <span>Metro Assistant</span>
+            <span style="cursor:pointer" onclick="toggleChat()" aria-label="Close chat">&times;</span>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+            <div class="m-bot"><div dir="ltr" style="text-align:left;">Hello, how can I help? Ask me about fares, stations or operating hours.</div></div>
+        </div>
+        <div class="chat-in">
+            <input type="text" id="chatInput" placeholder="Type your question">
+            <button type="button" onclick="sendChat()">Send</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="app.js?v=84"></script>
+</body>
+</html>
